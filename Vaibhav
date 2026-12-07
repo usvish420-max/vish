@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics Dashboard Template</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --bg-color: #f3f4f6;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-color);
+      padding-bottom: 24px;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--card-bg);
+      padding: 16px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 18px;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .content {
+      padding: 16px;
+    }
+
+    /* Search & Filter Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--card-bg);
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: white;
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    /* Records List */
+    .records-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .record-card {
+      background-color: var(--card-bg);
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid var(--border-color);
+    }
+
+    .record-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+
+    .record-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .record-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .label {
+      color: var(--text-muted);
+    }
+
+    .value-highlight {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>Project Analytics</header>
+
+  <div class="content">
+    <!-- Filters -->
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by Record ID...">
+      </div>
+      <div class="filter-row">
+        <select id="tierFilter">
+          <option value="all">All Tiers</option>
+          <option value="1">Tier 1</option>
+          <option value="2">Tier 2</option>
+          <option value="3">Tier 3</option>
+        </select>
+        <input type="date" id="dateFilter" value="2026-12-03">
+      </div>
+    </div>
+
+    <!-- Summary Card -->
+    <div class="summary-card">
+      <div class="stat-box">
+        <div class="stat-value" id="totalOrders">0</div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="totalRevenue">$0</div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="activeUsers">0</div>
+        <div class="stat-label">Active Users</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value" id="newSignups">0</div>
+        <div class="stat-label">New Signups</div>
+      </div>
+    </div>
+
+    <!-- Dynamic Data List -->
+    <div class="records-list" id="recordsContainer"></div>
+  </div>
+</div>
+
+<script>
+  // Sample placeholder dataset for testing UI states
+  const mockRecords = [
+    { id: "REC-1041", tier: "1", orders: 14, revenue: 1250.00, commission: 125.00, date: "2026-12-03" },
+    { id: "REC-1042", tier: "2", orders: 8,  revenue: 640.50,  commission: 48.00,  date: "2026-12-03" },
+    { id: "REC-1043", tier: "3", orders: 22, revenue: 3100.00, commission: 210.50, date: "2026-12-03" },
+    { id: "REC-1038", tier: "1", orders: 5,  revenue: 450.00,  commission: 45.00,  date: "2026-12-02" },
+    { id: "REC-1039", tier: "2", orders: 19, revenue: 1890.00, commission: 141.75, date: "2026-12-02" }
+  ];
+
+  const searchInput = document.getElementById('searchInput');
+  const tierFilter = document.getElementById('tierFilter');
+  const dateFilter = document.getElementById('dateFilter');
+  const recordsContainer = document.getElementById('recordsContainer');
+
+  function renderDashboard() {
+    const query = searchInput.value.toLowerCase().trim();
+    const selectedTier = tierFilter.value;
+    const selectedDate = dateFilter.value;
+
+    // Filter data based on user inputs
+    const filtered = mockRecords.filter(item => {
+      const matchesSearch = item.id.toLowerCase().includes(query);
+      const matchesTier = selectedTier === 'all' || item.tier === selectedTier;
+      const matchesDate = !selectedDate || item.date === selectedDate;
+      return matchesSearch && matchesTier && matchesDate;
+    });
+
+    // Update Summary Card totals dynamically
+    const totalOrders = filtered.reduce((sum, item) => sum + item.orders, 0);
+    const totalRevenue = filtered.reduce((sum, item) => sum + item.revenue, 0);
+
+    document.getElementById('totalOrders').textContent = totalOrders;
+    document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+    document.getElementById('activeUsers').textContent = filtered.length * 12;
+    document.getElementById('newSignups').textContent = filtered.length * 3;
+
+    // Render list items
+    if (filtered.length === 0) {
+      recordsContainer.innerHTML = `<div class="empty-state">No records found for this selection.</div>`;
+      return;
+    }
+
+    recordsContainer.innerHTML = filtered.map(item => `
+      <div class="record-card">
+        <div class="record-header">
+          <span>ID: ${item.id}</span>
+          <span>Tier ${item.tier}</span>
+        </div>
+        <div class="record-row">
+          <span class="label">Orders</span>
+          <span>${item.orders}</span>
+        </div>
+        <div class="record-row">
+          <span class="label">Revenue</span>
+          <span class="value-highlight">$${item.revenue.toFixed(2)}</span>
+        </div>
+        <div class="record-row">
+          <span class="label">Commission</span>
+          <span class="value-highlight">$${item.commission.toFixed(2)}</span>
+        </div>
+        <div class="record-row">
+          <span class="label">Date</span>
+          <span>${item.date}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Listen for filter changes
+  searchInput.addEventListener('input', renderDashboard);
+  tierFilter.addEventListener('change', renderDashboard);
+  dateFilter.addEventListener('change', renderDashboard);
+
+  // Initial render
+  renderDashboard();
+</script>
+
+</body>
+</html>
